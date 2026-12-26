@@ -163,7 +163,12 @@ class Handler(BaseHTTPRequestHandler):
             elif path=='/status':
                 with LOCK:
                     out={'online':time.time()-LAST<125,'queue':readq()[-60:][::-1],'count':len(books.catalog),
-                        'desktop':desktop,'wifi':self.server.lan,'usb':shelf.connected}
+                        'desktop':desktop,'wifi':self.server.lan,'usb':shelf.connected,
+                        'installed':getattr(sys,'frozen',False)}
+            elif path=='/settings' and desktop and getattr(sys,'frozen',False):
+                import subprocess
+                subprocess.Popen([sys.executable,'--settings'])
+                out={}
             elif path=='/qr' and desktop and self.server.lan:
                 buf=io.BytesIO()
                 segno.make('http://'+self.server.lan+':'+str(PORT)+'/#pair='+pairing.issue(),micro=False).save(buf,kind='svg',scale=6)
@@ -230,10 +235,14 @@ def run():
     try:desk.serve_forever()
     finally:
         (DATA/'desk.url').unlink(missing_ok=True)
-if __name__=='__main__':
+def launch():
     try:run()
     except OSError:
         if (DATA/'desk.url').exists() and '--quiet' not in sys.argv:
             old=(DATA/'desk.url').read_text('ascii').split('URL=')[-1].strip()
-            if re.fullmatch(r'http://127\.0\.0\.1:18746/#[a-f0-9]{48}',old):webbrowser.open(old)
+            if not re.fullmatch(r'http://127\.0\.0\.1:'+str(PORT)+r'/#[a-f0-9]{48}',old):raise
+            webbrowser.open(old)
         else:raise
+
+if __name__=='__main__':
+    launch()

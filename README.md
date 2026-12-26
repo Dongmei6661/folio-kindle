@@ -12,7 +12,18 @@
 | 摘录 | 接收新划线，口述感想，写入按天命名的 Markdown 文件 |
 | 设备 | 配对手机、撤销访问、查看传书回执、停止服务 |
 
-## 第一次运行
+## Windows 一键安装
+
+**[下载 Windows 10 / 11 x64 安装包](https://github.com/Dongmei6661/folio-kindle/releases/latest)**　展开 Assets，选择文件名以 `Windows-x64-Setup.exe` 结尾的安装程序。安装包内置运行环境，无需另外安装 Python、Git 或其他依赖。安装程序尚未进行代码签名，请从本仓库下载，并核对 Release 中的 SHA-256。
+
+1. 双击安装包，点击「安装」。程序仅为当前用户安装，在桌面和开始菜单创建快捷方式。安装完成后启动「Folio 页间」，默认浏览器会打开本机界面。
+2. 在网页「设备 → 页间设置」或开始菜单「页间设置」中，可以选择自己的 Obsidian 日记目录，或点击「更新中英文书目」。只用本地 EPUB 可以跳过下载。
+3. 如需无线传书，勾选「启用家庭网络」，确认电脑家庭网卡的 IPv4 地址，保存后把弹出文件夹中的 `bookdrop.koplugin` 整个复制到 Kindle 的 `koreader/plugins/`。重启 KOReader。详细条件见下方「连接 Kindle 和手机」。
+4. 更改设置后，在网页「设备」中关闭电脑端服务，再双击桌面图标。浏览器关掉后，服务仍会继续运行。电脑不会自动开机启动页间。
+
+升级前先停止服务，运行新版安装包即可。卸载请使用 Windows 的「已安装的应用」，个人数据目录和外部日记会保留。此前已运行源码版的用户请先关闭旧服务，避免端口冲突。以下命令只供源码安装和开发使用。
+
+## 从源码运行
 
 准备 Windows 10/11、Python 3.12 和 Git。只想先体验选版和日记功能，可以先不连接 Kindle。用 PowerShell 执行以下命令。也可以用 GitHub 的 **Code → Download ZIP**，解压后在项目目录从第三行开始。
 
@@ -120,3 +131,13 @@ $daily = Read-Host 'Daily folder'
 | 划线未出现 | 检查设备时间、日记目录写权限，手动执行「收书与同步划线」 |
 
 [MIT License](LICENSE) 适用于本仓库原创代码。KOReader、第三方插件、字体、公开书目及书籍各自遵循原许可。项目与 Amazon 和 Obsidian 无隶属关系。
+
+### 构建安装包
+
+维护者使用干净的 Windows x64 检出目录、官方 Python 3.12（带 Tcl/Tk）和 Inno Setup 7。先按源码步骤建立虚拟环境并安装依赖，再执行以下命令。程序将安装包和独立构建目录写入被 Git 忽略的 dist。
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install pyinstaller==6.22.3 Pillow==13.0.0
+$compiler = Read-Host 'Path to ISCC.exe'
+.\.venv\Scripts\python.exe windows\build.py $compiler
+```

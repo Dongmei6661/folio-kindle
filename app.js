@@ -158,7 +158,7 @@ async function library(){
 async function devices(){
  $('#paired').replaceChildren();
  $('#logout').hidden=state.desktop;
- $('#pairHint').textContent=state.desktop&&!state.wifi?'请先参照 README 开启家庭网络。':state.desktop?'点右上角「手机扫码」，用手机相机扫描一次即可配对。':'此浏览器已配对，有效期 180 天。';
+ $('#pairHint').textContent=state.desktop&&!state.wifi?'请先在电脑端开启家庭网络。':state.desktop?'点右上角「手机扫码」，用手机相机扫描一次即可配对。':'此浏览器已配对，有效期 180 天。';
  if(!state.desktop)return;
  const rows=await api('devices');
  for(const d of rows){
@@ -172,7 +172,7 @@ async function devices(){
 function notice(s=''){$('#notice').hidden=!s;$('#notice').textContent=s}
 function authFailure(){
  if(state.desktop!==undefined){location.reload();return}
- notice(location.hostname==='127.0.0.1'?'请运行 python desk.py 完成首次授权，然后重新打开此页。':'请在电脑打开「手机扫码」，重新配对这个浏览器。');
+ notice(location.hostname==='127.0.0.1'?'请从电脑重新启动页间以完成本机授权。':'请在电脑打开「手机扫码」，重新配对这个浏览器。');
 }
 $('#q').oninput=()=>{
  if(tab==='local'||tab==='more'){seq++;$('#results').replaceChildren()}
@@ -183,6 +183,7 @@ $('#library').onclick=$('#browse').onclick=()=>{switchTab('library');renderShelf
 $('#discover').onclick=$('#seek').onclick=()=>show('local');
 $('#jot').onclick=()=>{$('#journal').click();$('#reflection').focus()};
 $('#device').onclick=()=>switchTab('device');
+$('#settings').onclick=()=>api('settings').catch(e=>toast(e.message));
 $('#toUpload').onclick=()=>$('#file').click();
 $('#logout').onclick=async()=>{if(confirm('解除这台设备的配对？')){await api('logout');location.reload()}};
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e});
@@ -259,11 +260,12 @@ async function refresh(){
   state=await api('status');notice();
   $('#status').textContent=state.online?'Kindle 在线':state.usb?'Kindle · USB':state.wifi?'等待 Kindle':'本机模式';
   $('#status').className=state.online||state.usb?'on':'';
-  $('#wireless').textContent=state.online?'已收到 KOReader 无线回执。':'等待 KOReader 无线回执。首次使用请按照 README 配置家庭网络。';
+  $('#settings').hidden=!state.desktop||!state.installed;
+  $('#wireless').textContent=state.online?'已收到 KOReader 无线回执。':state.installed?'首次连接请在电脑的「页间设置」中启用家庭网络，复制插件后重启页间。':'等待 KOReader 无线回执。首次使用请按照 README 配置家庭网络。';
   $('#connection').textContent=$('#status').textContent;
   $('#evening').hidden=!state.desktop;
   $('#pair').hidden=!state.desktop||!state.wifi;$('#stoprow').hidden=!state.desktop;
-  $('#intro').textContent=state.count?state.count.toLocaleString()+' 条中英文书目':'可导入 EPUB，或运行 python catalog.py 建立检索目录';
+  $('#intro').textContent=state.count?state.count.toLocaleString()+' 条中英文书目':state.installed?'可导入 EPUB，或在电脑「页间设置」中更新书目':'可导入 EPUB，或运行 python catalog.py 建立检索目录';
   $('#pending').textContent=String(state.queue.filter(x=>!x.sent).length).padStart(2,'0');
   dailyView(await api('daily'));
   if(tick++%6===0||state.usb!==usb)await library();
@@ -311,7 +313,7 @@ for(const t of ['local','more','queue'])$('#'+t).onclick=()=>show(t);
 $('#upload').onclick=()=>$('#file').click();
 $('#pair').onclick=async()=>{$('#code').innerHTML=await api('qr');$('dialog').showModal()};
 $('#close').onclick=()=>{$('dialog').close();devices()};
-$('#stop').onclick=async()=>{if(confirm('关闭页间服务？收书和划线同步将暂停。')){await api('stop');location.hash='';document.querySelector('main').textContent='服务已关闭。下次运行 python desk.py 即可重新打开。'}};
+$('#stop').onclick=async()=>{if(confirm('关闭页间服务？收书和划线同步将暂停。')){await api('stop');location.hash='';document.querySelector('main').textContent='服务已关闭。下次启动页间即可重新打开。'}};
 
 async function start(){
  switchTab('home');

@@ -8,7 +8,9 @@ import secrets
 import shutil
 
 ROOT = Path(__file__).resolve().parent
-PORT = 18746
+PORT = int(os.environ.get('FOLIO_PORT') or 18746)
+if not 1024 <= PORT <= 65535:
+    raise ValueError('FOLIO_PORT must be a port between 1024 and 65535')
 DATA = Path(os.environ.get('FOLIO_HOME') or Path.home()/'.folio-kindle').expanduser().resolve()
 if DATA.is_relative_to(ROOT):
     raise ValueError('FOLIO_HOME 必须位于代码仓库之外')
@@ -46,6 +48,12 @@ def configure(host):
         print('请将此文件夹完整复制到 Kindle 的 koreader/plugins 目录', folder)
     PAIR.write_text(json.dumps(dict(host=host, key=key)), 'utf8')
 
+def set_daily(directory):
+    path = directory.expanduser().resolve()
+    if not path.is_dir() or path.is_relative_to(ROOT):
+        raise ValueError('请选择程序目录外已有的日记文件夹')
+    (DATA/'daily-path.txt').write_text(str(path), 'utf8')
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='配置页间，完成后重启 desk.py')
     mode = parser.add_mutually_exclusive_group()
@@ -55,9 +63,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if args.daily:
         path = args.daily.expanduser().resolve()
-        if not path.is_dir() or path.is_relative_to(ROOT):
-            parser.error('请选择仓库外已有的日记文件夹')
-        (DATA/'daily-path.txt').write_text(str(path), 'utf8')
+        set_daily(path)
         DAILY = path
     if args.host or args.local:
         configure(args.host or '')

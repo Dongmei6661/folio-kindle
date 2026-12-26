@@ -40,3 +40,7 @@
 !/sw.js
 !/.gitignore
 !/README.md
+!/windows/
+!/windows/build.py
+!/windows/setup.iss
+!/windows_app.py
