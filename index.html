@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#002fa7"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="icon" href="/icon-192.png">
+<title>Folio 页间 · 私人 Kindle 管理台</title>
+<link rel="stylesheet" href="folio.css">
+<body data-page="home"><main>
+<header>
+ <div class="row"><svg class="mark" viewBox="0 0 36 32" aria-hidden="true"><path fill="currentColor" d="M1 6 14 10 17 30 1 25ZM17 8 30 1 25 23 18 30ZM18 31 28 23 34 8 35 26Z"/></svg><b>页间</b><span class="tag">私人 Kindle 管理台</span></div>
+ <div class="row"><span id="status" role="status">正在连接</span><button hidden id="pair"><svg viewBox="0 0 20 20"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM11 12h3v3h4v4M18 11v2M11 17v2"/></svg>手机扫码</button></div>
+</header>
+<section class="mast">
+ <h1>Folio<span>.</span></h1>
+ <svg id="pages" viewBox="0 -26 460 256" aria-hidden="true"></svg>
+ <aside>
+  <button id="dailyGo"><span>今日划线<small>Obsidian Daily</small></span><strong id="tot">–</strong><i>↗</i></button>
+  <button id="queueGo"><span>待传书籍<small>KOReader</small></span><strong id="pending">–</strong><i>↗</i></button>
+ </aside>
+</section>
+<nav class="tabs" aria-label="主导航">
+ <button id="home" class="active">书房<small>Home</small></button>
+ <button id="library">书架<small>Library</small></button>
+ <button id="discover">寻书<small>Discover</small></button>
+ <button id="journal">摘录<small>Notes</small></button>
+ <button id="device">设备<small>Device</small></button>
+</nav>
+<p id="notice" hidden role="alert"></p>
+<section id="room">
+ <div class="read"><div class="columnHead"><h2>最近阅读</h2><span class="eyebrow">LAST OPENED</span></div>
+ <div id="last" class="recent"></div></div>
+ <div class="shortcuts">
+  <button id="browse"><span>我的藏书</span><span id="booksTotal"></span><i>↗</i></button>
+  <button id="seek"><span>搜索一本书</span><small>书名 / 作者</small><i>↗</i></button>
+  <button id="jot"><span>写下阅读感想</span><small>Daily</small><i>↗</i></button>
+ </div>
+</section>
+<section id="shelf" hidden>
+ <div class="row"><h2>我的书架</h2><small id="shelfInfo"></small></div>
+ <nav id="shelfModes" aria-label="书架视图">
+  <button id="allBooks" class="active">全部藏书</button>
+  <button id="incoming">收件箱<span id="inboxCount" hidden></span></button>
+  <button id="needsReview">待确认</button>
+ </nav>
+ <div id="bookList">
+ <div class="tools"><input id="filter" type="search" placeholder="筛选书名或作者" aria-label="筛选书架"><select id="category" aria-label="筛选进度"><option value="all">全部进度</option><option value="reading">阅读中</option><option value="finished">进度 100%</option><option value="new">暂无记录</option></select><button id="toUpload">＋ 导入 EPUB</button></div>
+ <div id="volumes"></div>
+ </div>
+ <div id="inbox" hidden>
+  <div class="inboxHead">
+   <div><p class="eyebrow">INBOX　/　智能确认</p><h3 id="inboxSummary" role="status">正在读取收件箱…</h3>
+   <small>把 EPUB 存入电脑上的 Inbox 文件夹。合格新书自动排队，同名版本和质量风险留给你选。原文件会保留。</small></div>
+   <div class="actions"><button id="openInbox" class="primary" hidden>打开文件夹 ↗</button><button id="copyInbox" hidden>复制路径</button></div>
+  </div>
+  <div id="inboxPath" class="meta"></div>
+  <details><summary>哪些书会自动发送？</summary><small>只检查文件夹第一层的 EPUB，每本最多 36 MB。文件稳定后，评分至少 90、目录可用、有正文抽样、书名作者齐全、语言匹配中英文且无明显风险的新书会自动进入传书队列。相同内容只处理一次，损坏或受限制文件不会发送。书架比对依据最近的 USB 快照。</small></details>
+  <p id="inboxError" class="danger" role="alert" hidden></p>
+  <div id="inboxRows"></div>
+ </div>
+</section>
+<section id="equipment" hidden>
+ <div><p class="eyebrow">KINDLE · KOREADER</p><h2 id="connection">设备连接</h2>
+ <p id="wireless"></p><p id="lastScan"></p>
+ <button id="queue">传书记录</button>
+ <details><summary>阅读与设备设置</summary>
+ <p>可选预设<br>中文　霞鹜新致宋＋ · C2<br>英文　Bookerly · E1<br>进度条　Bookends · 静读</p>
+ <p>在 KOReader 菜单中选择「收书与同步划线」立即更新。字体、屏保与插件在 Kindle 端调整。</p></details>
+ <button id="install" class="primary">安装页间</button><p id="installInfo" class="hint"></p></div>
+ <div><p class="eyebrow">PRIVATE ACCESS</p><h2>家庭配对</h2>
+ <p id="pairHint"></p><div id="paired"></div>
+ <p class="hint">仅在可信的家庭 Wi-Fi 使用。局域网 HTTP 未加密，配对设备可查看书目、传书及追加感想。清除浏览器数据或更换浏览器需重新配对。</p>
+ <button id="logout">解除本机配对</button><div id="stoprow" hidden><button class="chip" id="stop">关闭电脑端服务</button></div></div>
+</section>
+<div id="bookTools" hidden>
+ <div class="row"><h2>寻书</h2><button id="upload">＋ 导入 EPUB</button></div><input hidden type="file" multiple accept=".epub,application/epub+zip" id="file">
+ <div class="modes"><button id="local">可传 EPUB</button><button id="more">在线书目</button><button id="compare">选版</button></div>
+</div>
+<div id="finder">
+ <form class="search">
+  <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/></svg>
+  <input id="q" type="search" aria-label="书名或作者" maxlength="90" placeholder="搜索书名或作者" required>
+  <button class="primary">搜索 <span>→</span></button>
+ </form>
+ <div class="row sub"><small id="intro"></small></div>
+ <small>外站单独打开。下载有权使用的 EPUB 后，用「导入 EPUB」检查版本并传书。</small>
+</div>
+<section id="sync" hidden>
+ <div><p class="eyebrow">OBSIDIAN DAILY</p><h2>划线与复盘</h2><p id="receipt"></p><p id="syncState"></p>
+ <form id="thought">
+  <label for="reflection">我的阅读感想</label>
+  <textarea id="reflection" maxlength="3000" required placeholder="可以用手机键盘的麦克风口述。比如，刚才读到那段话时，我想到……"></textarea>
+  <small>只向电脑的今日日记追加文字。家庭网络内传输，未加密。</small>
+  <div class="actions"><button class="primary">写入今日 Daily ↗</button><a id="today" hidden>打开今日日记 ↗</a></div>
+  <p id="saved" role="status"></p>
+ </form></div>
+ <div class="instructions"><h3>白天划线，回家自动补传</h3>
+ <p>在 KOReader 里划线，离线时先保存在 Kindle。联网、唤醒或新增划线后会自动尝试同步，无需点按钮。</p>
+ <p>电脑保持唤醒并运行页间，Kindle 连上家庭 Wi-Fi，打开 KOReader。首次使用请按 README 配置家庭网络并安装插件。</p>
+ <p>也可以用 USB 连接电脑。划线和新增批注按原划线日期归档，重复同步会去重。书中后续删改不会回写。</p>
+ <p>电脑上的 Obsidian 可保持关闭。手机 Obsidian 要看到同一篇笔记，需另行同步笔记库。</p>
+ <button id="evening" hidden>晚间复盘 · Daily</button></div>
+</section>
+<section id="results"></section>
+<footer><div>可选排版　新致宋＋ · C2　　 英文　Bookerly · E1</div>
+<div>Project Gutenberg　 /　仅导入有权使用的 EPUB。书封为示意，结构评分不代表校勘质量。</div>
+</footer>
+</main>
+<dialog><div class="row"><h2>连接手机</h2><button id="close">关闭</button></div><div id="code"></div><p>扫码后可传书、查看同步状态并向今日 Daily 追加感想。二维码 3 分钟内有效，限用一次。配对可保留 180 天，可从设备页撤销，请勿转发。</p><small>仅在可信的家庭 Wi-Fi 下使用。本地 HTTP 传输，内容未加密。仅用本人手机扫码。</small></dialog>
+<dialog id="sample"><button id="exitsample">关闭</button><div id="samplebody"></div></dialog>
+<dialog id="review"><div class="row"><h2>今晚读到了什么？</h2><button onclick="this.closest('dialog').close()">关闭</button></div><p id="reviewdate"></p><a id="obs">打开 Obsidian 今日日记 ↗</a><p class="hint">复制下方文字给可以读本机笔记的 Codex，再讲感想。这里不会自动调用 AI。</p><textarea id="prompt" readonly></textarea><button class="primary" id="copyprompt">复制讨论提示</button></dialog>
+<div id="toast"  hidden role="status"></div>
+<script src="/app.js"></script><script src="/review.js"></script><script>start()</script></body></html>
