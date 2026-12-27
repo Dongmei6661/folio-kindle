@@ -44,3 +44,10 @@
 !/windows/build.py
 !/windows/setup.iss
 !/windows_app.py
+!/reading.py
+!/reading.js
+!/reading.css
+!/tests/test_reading.py
+!/extras/patches/1-folio-resume.lua
+!/extras/patches/2-folio-usb.lua
+!/extras/patches/9-folio-resume.lua

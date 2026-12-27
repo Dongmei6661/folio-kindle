@@ -4,6 +4,7 @@
 <meta name="theme-color" content="#002fa7"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="icon" href="/icon-192.png">
 <title>Folio 页间 · 私人 Kindle 管理台</title>
 <link rel="stylesheet" href="folio.css">
+<link rel="stylesheet" href="/reading.css">
 <body data-page="home"><main>
 <header>
  <div class="row"><svg class="mark" viewBox="0 0 36 32" aria-hidden="true"><path fill="currentColor" d="M1 6 14 10 17 30 1 25ZM17 8 30 1 25 23 18 30ZM18 31 28 23 34 8 35 26Z"/></svg><b>页间</b><span class="tag">私人 Kindle 管理台</span></div>
@@ -60,11 +61,12 @@
 <section id="equipment" hidden>
  <div><p class="eyebrow">KINDLE · KOREADER</p><h2 id="connection">设备连接</h2>
  <p id="wireless"></p><p id="lastScan"></p>
+ <button id="openReading" hidden>阅读排版与 USB ↗</button>
  <button id="settings" class="primary" hidden>页间设置 · 家庭网络与日记</button>
  <button id="queue">传书记录</button>
  <details><summary>阅读与设备设置</summary>
- <p>可选预设<br>中文　霞鹜新致宋＋ · C2<br>英文　Bookerly · E1<br>进度条　Bookends · 静读</p>
- <p>在 KOReader 菜单中选择「收书与同步划线」立即更新。字体、屏保与插件在 Kindle 端调整。</p></details>
+ <p>在电脑的「阅读排版与 USB」中调整模板并应用到 Kindle。屏保和进度条仍在 KOReader 中设置。</p>
+ <p>在 KOReader 菜单中选择「收书与同步划线」立即更新。</p></details>
  <button id="install" class="primary">安装页间</button><p id="installInfo" class="hint"></p></div>
  <div><p class="eyebrow">PRIVATE ACCESS</p><h2>家庭配对</h2>
  <p id="pairHint"></p><div id="paired"></div>
@@ -101,12 +103,41 @@
  <button id="evening" hidden>晚间复盘 · Daily</button></div>
 </section>
 <section id="results"></section>
-<footer><div>可选排版　新致宋＋ · C2　　 英文　Bookerly · E1</div>
+<footer><div>Folio 页间　 /　KOReader</div>
 <div>Project Gutenberg　 /　仅导入有权使用的 EPUB。书封为示意，结构评分不代表校勘质量。</div>
 </footer>
 </main>
 <dialog><div class="row"><h2>连接手机</h2><button id="close">关闭</button></div><div id="code"></div><p>扫码后可传书、查看同步状态并向今日 Daily 追加感想。二维码 3 分钟内有效，限用一次。配对可保留 180 天，可从设备页撤销，请勿转发。</p><small>仅在可信的家庭 Wi-Fi 下使用。本地 HTTP 传输，内容未加密。仅用本人手机扫码。</small></dialog>
 <dialog id="sample"><button id="exitsample">关闭</button><div id="samplebody"></div></dialog>
 <dialog id="review"><div class="row"><h2>今晚读到了什么？</h2><button onclick="this.closest('dialog').close()">关闭</button></div><p id="reviewdate"></p><a id="obs">打开 Obsidian 今日日记 ↗</a><p class="hint">复制下方文字给可以读本机笔记的 Codex，再讲感想。这里不会自动调用 AI。</p><textarea id="prompt" readonly></textarea><button class="primary" id="copyprompt">复制讨论提示</button></dialog>
+<dialog id="reading" aria-labelledby="readingTitle">
+ <div class="row reading-head"><h2 id="readingTitle">阅读排版</h2><span class="eyebrow">READING STUDIO</span><button class="chip" id="closeReading">关闭 ×</button></div>
+ <div id="readingBody" hidden>
+  <div class="reading-grid">
+   <div class="reading-preview">
+    <div class="row"><span class="eyebrow">PREVIEW</span><div class="reading-tabs"><button data-lang="zh">中文</button><button data-lang="en">English</button></div></div>
+    <div class="reading-paper"><article id="readingPage"></article></div>
+    <svg width="0" height="0" aria-hidden="true"><filter id="readingInk" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="gamma" amplitude="1" exponent="1"/><feFuncG type="gamma" amplitude="1" exponent="1"/><feFuncB type="gamma" amplitude="1" exponent="1"/></feComponentTransfer></filter></svg>
+    <small id="readingFaceHint"></small>
+   </div>
+   <div class="reading-controls">
+    <div class="row"><label for="readingTemplate">中英文模板</label><button class="chip" id="readingDelete" hidden>删除收藏</button><button class="chip" id="readingReset">本语种恢复默认</button></div>
+    <select id="readingTemplate"></select>
+    <div class="row"><label for="readingFace">正文字体</label><select id="readingFace"></select></div>
+    <div id="readingRanges"></div>
+    <div class="row"><label for="readingAlign">对齐</label><select id="readingAlign"><option value="justify">两端</option><option value="left">左侧</option></select><label for="readingGamma">墨色</label><select id="readingGamma"></select></div>
+    <form id="readingSave"><input id="readingName" aria-label="新模板名称" placeholder="为这套中英文排版命名" required><button>☆ 收藏模板</button></form>
+   </div>
+  </div>
+  <div class="reading-usb">
+   <strong>USB 连接</strong>
+   <label><input type="checkbox" id="readingAuto" role="switch">插线自动连接</label>
+   <label><input type="checkbox" id="readingResume" role="switch">拔线自动续读</label>
+   <button id="readingRestore" class="chip" hidden>恢复上次备份</button>
+   <small id="readingUsbHint"></small>
+  </div>
+ </div>
+ <div class="reading-end"><div><span id="readingMessage" role="status"></span><small id="readingDevice"></small></div><button class="chip" id="readingScan">重新检测</button><button class="primary" id="readingApply" disabled>应用到 Kindle</button></div>
+</dialog>
 <div id="toast"  hidden role="status"></div>
-<script src="/app.js"></script><script src="/review.js"></script><script>start()</script></body></html>
+<script src="/app.js"></script><script src="/review.js"></script><script src="/reading.js"></script><script>start()</script></body></html>

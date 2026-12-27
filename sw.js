@@ -1,5 +1,5 @@
-const version='folio-shell-1';
-const shell=['/','/app.js','/review.js','/folio.css','/manifest.webmanifest','/icon-180.png','/icon-192.png','/icon-512.png'];
+const version='folio-shell-2';
+const shell=['/','/app.js','/review.js','/folio.css','/reading.css','/reading.js','/manifest.webmanifest','/icon-180.png','/icon-192.png','/icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(shell)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith('folio-shell-')&&key!==version)await caches.delete(key);

@@ -2,7 +2,7 @@
 import sys, socket, ipaddress, hmac, secrets, json, os, threading, time, re, webbrowser, io
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
-import books, daily_sync, pairing, shelf, inbox
+import books, daily_sync, pairing, shelf, inbox, reading
 from books import CACHE
 from config import ROOT, DATA, PORT, load_pair
 import segno
@@ -104,6 +104,7 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(payload,mime='application/epub+zip' if isinstance(payload,bytes) else None,nonce=stamp)
     def do_GET(self):
         static={'/sw.js':'text/javascript','/manifest.webmanifest':'application/manifest+json',
+                '/reading.js':'text/javascript; charset=utf-8','/reading.css':'text/css; charset=utf-8',
                 '/app.js':'text/javascript','/icon-192.png':'image/png','/icon-512.png':'image/png','/icon-180.png':'image/png'}
         if self.path in static:return self.reply((ROOT/self.path[1:]).read_bytes(),mime=static[self.path])
         if self.path=='/':return self.reply((ROOT/'index.html').read_bytes(),mime='text/html; charset=utf-8')
@@ -136,6 +137,12 @@ class Handler(BaseHTTPRequestHandler):
             elif path=='/logout':
                 if device:pairing.revoke(device['id'])
                 return self.reply({},cookie='folio=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0')
+            elif path=='/reading/font' and desktop:
+                font=reading.preview_font(params.get('font'))
+                if not font:return self.reply({},404)
+                return self.reply(font,mime='application/octet-stream')
+            elif path in reading.ROUTES and desktop:
+                out=reading.handle(path,params)
             elif path=='/devices' and desktop:out=pairing.phones()
             elif path=='/revoke' and desktop:
                 pairing.revoke(key)

@@ -107,6 +107,9 @@ class FolioTest(unittest.TestCase):
             self.assertEqual(status,200)
             return data
         from unittest.mock import patch
+        with patch.object(desk.reading,'volumes',return_value=[]):
+            self.assertEqual(post('/reading')[0],403)
+            self.assertEqual(post('/reading',headers=auth)[0],200)
         with patch.object(desk,'STATE',Path(sandbox.name)/'test-queue.json'):
             book = epub()
             self.assertEqual(post('/upload',book,auth)[0],200)

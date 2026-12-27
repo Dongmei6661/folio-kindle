@@ -9,10 +9,11 @@ import tempfile
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '1.0.0'
+VERSION = '1.1.0'
 ASSETS = ['app.js', 'review.js', 'index.html', 'folio.css', 'sw.js', 'manifest.webmanifest',
-          'icon-180.png', 'icon-192.png', 'icon-512.png', 'LICENSE', 'README.md']
+          'reading.js', 'reading.css', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'LICENSE', 'README.md']
 PLUGIN = ['_meta.lua', 'main.lua', 'highlights.lua', 'receive.lua']
+PATCHES = ['1-folio-resume.lua', '2-folio-usb.lua', '2-reading-type.lua', '9-folio-resume.lua']
 
 
 def build(compiler, out):
@@ -26,6 +27,7 @@ def build(compiler, out):
             '--distpath', str(stage/'dist'), '--workpath', str(stage/'work'), '--specpath', str(stage)]
     files = [(ROOT/name, '.') for name in ASSETS] + [(icon, '.')]
     files.extend((ROOT/'bookdrop.koplugin'/name, 'bookdrop.koplugin') for name in PLUGIN)
+    files.extend((ROOT/'extras'/'patches'/name, 'extras/patches') for name in PATCHES)
     for source, dest in files:
         args.extend(['--add-data', f'{source};{dest}'])
     subprocess.run(args + [str(ROOT/'windows_app.py')], cwd=stage, check=True)

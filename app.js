@@ -261,6 +261,7 @@ async function refresh(){
   $('#status').textContent=state.online?'Kindle 在线':state.usb?'Kindle · USB':state.wifi?'等待 Kindle':'本机模式';
   $('#status').className=state.online||state.usb?'on':'';
   $('#settings').hidden=!state.desktop||!state.installed;
+  $('#openReading').hidden=!state.desktop;
   $('#wireless').textContent=state.online?'已收到 KOReader 无线回执。':state.installed?'首次连接请在电脑的「页间设置」中启用家庭网络，复制插件后重启页间。':'等待 KOReader 无线回执。首次使用请按照 README 配置家庭网络。';
   $('#connection').textContent=$('#status').textContent;
   $('#evening').hidden=!state.desktop;
